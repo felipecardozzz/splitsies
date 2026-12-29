@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splitsies</title>
+<meta name="claude:search" content="App para dividir contas de um evento entre amigos. Você cadastra as pessoas, cada conta com quem pagou e quem participou, e o app calcula quanto cada um deve e para quem mandar o PIX, com opção de compensar dívidas. Gera a mensagem pronta para enviar pelo WhatsApp com a chave PIX. Visual rosa e descontraído, parecido com apps de racha de conta e divisão de despesas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#170c12);--ink:light-dark(#2a1520,#fbeef3);--mute:light-dark(#7a5a68,#c9a9b7);
+--pink:#ef3a6e;--pinkd:light-dark(#d42a5c,#ff5c8a);--soft:light-dark(#fde8ef,#2a1520);--card:light-dark(#fff,#211219);
+--line:light-dark(#f3d3de,#3e2430);--yel:#ffd84a;--ok:light-dark(#0f8a55,#5fd69b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:0}
+.band{padding-block:clamp(22px,4vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--pink);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:8px;font:600 24px Fredoka,sans-serif;margin-right:auto}
+.brand svg{width:34px;height:34px}
+select,input{font:inherit;font-size:16px;color:inherit}
+.top select{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;max-width:60vw}
+.top select option{color:#2a1520}
+button,.btn{font:800 15px Nunito,sans-serif;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;background:var(--pink);color:#fff}
+button:hover,.btn:hover{filter:brightness(1.06)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.ghost{background:transparent;color:var(--pinkd);border:2px solid var(--line)}
+.top .ghost{color:#fff;border-color:rgba(255,255,255,.55)}
+.white{background:#fff;color:var(--pink)}
+.zap{background:#1fae5b}
+.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button:disabled,.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+#evname{font:600 clamp(32px,6vw,52px)/1.05 Fredoka,sans-serif;background:transparent;border:0;border-bottom:3px dashed transparent;color:#fff;width:100%;padding:2px 0}
+#evname:hover,#evname:focus{border-bottom-color:rgba(255,255,255,.6);outline:none}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 22px;font-weight:700}
+.stats b{font:600 30px Fredoka,sans-serif;display:block}
+.who{background:rgba(0,0,0,.14);border-radius:20px;padding:16px}
+.who p{font-weight:800;margin-bottom:10px}
+.stack{display:flex;height:34px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.2)}
+.stack i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-weight:700;font-size:15px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+main .wrap{display:grid;gap:clamp(24px,4vw,48px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.lead{color:var(--mute);margin-bottom:16px}
+.box{background:var(--soft);border-radius:22px;padding:18px}
+label{font-weight:800;font-size:15px;display:block;margin-bottom:4px}
+.f{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.f .full{grid-column:1/-1}
+.in{width:100%;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;min-height:44px}
+.in:focus{border-color:var(--pink);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:700}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.people{display:grid;gap:10px;margin-bottom:14px}
+.person{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:8px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr) auto;align-items:center}
+@media(max-width:640px){.person{grid-template-columns:minmax(0,1fr) auto}.person .ph,.person .px{grid-column:1/-1}}
+.person .in{min-height:40px;padding:8px 10px}
+.x{background:transparent;color:var(--mute);font-size:22px;padding:0;width:44px;min-height:44px}
+.bills{display:grid;gap:10px;margin-top:16px}
+.bill{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.bill.on{border-color:var(--pink)}
+.bill header{display:flex;gap:10px;align-items:baseline}
+.bill h4{font:600 20px Fredoka,sans-serif;margin:0;margin-right:auto}
+.bill .amt{font:600 20px Fredoka,sans-serif;white-space:nowrap}
+.bill .meta{color:var(--mute);font-size:15px;margin:2px 0 8px}
+.tag{display:inline-block;background:var(--soft);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700;margin:0 4px 4px 0}
+.switch{display:flex;gap:14px;align-items:flex-start;background:var(--soft);border-radius:22px;padding:16px;cursor:pointer;margin-bottom:6px}
+.switch input{appearance:none;flex:none;width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;margin:0}
+.switch input::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked{background:var(--pink)}
+.switch input:checked::after{left:26px}
+.switch b{display:block;font-size:17px}
+.switch span{color:var(--mute);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:700;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.pos{color:var(--ok);font-weight:800}.neg{color:var(--pinkd);font-weight:800}
+.debt{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.debt header{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.debt h4{font:600 22px Fredoka,sans-serif;margin:0;margin-right:auto}
+.debt .amt{font:600 24px Fredoka,sans-serif;color:var(--pinkd)}
+.to{display:flex;gap:8px;justify-content:space-between;padding:6px 0;border-top:1px dashed var(--line);font-weight:700}
+.warn{color:var(--pinkd);font-size:14px;font-weight:700}
+details{margin-top:10px}
+summary{cursor:pointer;font-weight:800;color:var(--pinkd);min-height:32px}
+pre{white-space:pre-wrap;font:15px/1.5 Nunito,sans-serif;background:var(--soft);border-radius:14px;padding:12px;margin:8px 0 0;overflow-wrap:anywhere}
+.rx{display:grid;gap:8px;grid-template-columns:minmax(0,9em) minmax(0,1fr);align-items:center;margin-bottom:8px}
+.empty{text-align:center;color:var(--mute);padding:20px;border:2px dashed var(--line);border-radius:20px}
+.hero{max-width:720px}
+.hero h1{font-size:clamp(36px,7vw,52px);margin-bottom:12px}
+.hero p{font-size:18px;margin-bottom:20px}
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:28px}
+.steps div{background:rgba(0,0,0,.14);border-radius:20px;padding:16px;font-weight:700}
+.steps b{font:600 22px Fredoka,sans-serif;display:block;margin-bottom:4px}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+.top .note{color:rgba(255,255,255,.85)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 18px;display:none;gap:10px;align-items:center;font-weight:700;z-index:9;max-width:calc(100vw - 32px)}
+#toast.on{display:flex}
+#toast button{background:var(--yel);color:#2a1520}
+footer{color:var(--mute);font-size:14px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="top band"><div class="wrap">
+  <div class="bar">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff"/><path d="M20 3a17 17 0 0 1 0 34z" fill="#ffd84a"/><path d="M20 3v34" stroke="#ef3a6e" stroke-width="3" stroke-dasharray="4 3"/></svg>splitsies</div>
+    <select id="evsel" aria-label="Escolher evento" hidden></select>
+    <button class="ghost sm" data-a="newev">+ novo evento</button>
+  </div>
+  <div id="head"></div>
+</div></section>
+
+<main class="band" id="app" hidden><div class="wrap">
+  <div>
+    <section id="pessoas">
+      <h2>quem tá no rolê</h2>
+      <p class="lead">Coloca todo mundo que participou de pelo menos uma conta. Telefone serve pro WhatsApp, e a chave PIX é de quem vai receber.</p>
+      <div class="people" id="plist"></div>
+      <form class="row" id="addp">
+        <input class="in" id="pname" placeholder="nome da pessoa" autocomplete="off" style="flex:1 1 180px" aria-label="Nome da pessoa">
+        <button type="submit">adicionar</button>
+      </form>
+    </section>
+
+    <section id="contas" style="margin-top:40px">
+      <h2>as contas</h2>
+      <p class="lead">Cada refeição, mercado ou rolê vira uma conta. Marca só quem tava junto naquela.</p>
+      <form class="box f" id="bform">
+        <div class="full"><label for="bd">o que foi?</label><input class="in" id="bd" placeholder="ex.: almoço de sábado" autocomplete="off"></div>
+        <div><label for="bv">quanto deu?</label><input class="in" id="bv" inputmode="decimal" placeholder="R$ 0,00" autocomplete="off"></div>
+        <div><label for="bp">quem pagou?</label><select class="in" id="bp"></select></div>
+        <div class="full">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px"><label style="margin:0">quem tava junto?</label>
+            <span class="row"><button type="button" class="ghost sm" data-a="all">todo mundo</button><button type="button" class="ghost sm" data-a="none">ninguém</button></span></div>
+          <div class="chips" id="bwho"></div>
+          <p class="note" id="beach"></p>
+        </div>
+        <div class="full row"><button type="submit" id="bsave">adicionar conta</button><button type="button" class="ghost" id="bcancel" data-a="cancel" hidden>cancelar</button></div>
+      </form>
+      <div class="bills" id="blist"></div>
+    </section>
+  </div>
+
+  <section id="acerto">
+    <h2>acerto de contas</h2>
+    <p class="lead">Quanto custou pra cada um e quem manda PIX pra quem.</p>
+    <label class="switch" for="net"><input type="checkbox" id="net"><span><b>descontar um do outro</b><span id="netdesc"></span></span></label>
+    <h3>quanto ficou pra cada um</h3>
+    <div id="sum"></div>
+    <div id="rxw"></div>
+    <h3>quem manda pra quem</h3>
+    <div id="tr"></div>
+    <button class="ghost sm" data-a="delev" style="margin-top:28px">apagar este evento</button>
+  </section>
+</div></main>
+
+<footer class="band"><p id="status">salvo neste aparelho</p></footer>
+<div id="toast" role="status"><span id="tmsg"></span><button class="sm" id="tundo">desfazer</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=c=>'R$'+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const COLORS=['#ffd84a','#ffffff','#7fe0b4','#a9c8ff','#ffb27a','#d9b8ff','#ff9fbf','#9ee8f0'];
+const LS='racha.v1',LSC='racha.cur';
+
+let S={};try{S=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){S={}}
+let cur=null;try{cur=localStorage.getItem(LSC)}catch(e){}
+const D={edit:null,payer:null,who:null};
+let undo=[],dirty=new Set(),col=null,loaded=false,pending=0,timer=null;
+
+const ev=()=>S[cur];
+const pname=(e,id)=>e.people.find(p=>p.id===id)?.name||'?';
+function money(s){s=String(s).replace(/[R$\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Math.round(parseFloat(s)*100);return n>0?n:null}
+
+/* ---------- salvar ---------- */
+function touch(id){dirty.add(id);clearTimeout(timer);timer=setTimeout(flush,400)}
+function flush(){
+  try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LSC,cur||'')}catch(e){}
+  if(!col||!loaded)return;
+  const ids=[...dirty];dirty.clear();
+  for(const id of ids){pending++;
+    Promise.resolve().then(()=>S[id]?col.doc(id).set(JSON.parse(JSON.stringify(S[id]))):col.doc(id).delete())
+      .then(()=>status('salvo na sua conta'),()=>status('não consegui salvar na conta agora, ficou neste aparelho'))
+      .finally(()=>pending--)}
+}
+function status(t){$('#status').textContent=t}
+function snap(){undo.push(JSON.stringify(S));if(undo.length>40)undo.shift()}
+function toast(msg,canUndo=true){$('#tmsg').textContent=msg;$('#tundo').hidden=!canUndo;const t=$('#toast');t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),5000)}
+$('#tundo').onclick=()=>{const prev=undo.pop();if(!prev)return;const old=S;S=JSON.parse(prev);
+  for(const id of new Set([...Object.keys(old),...Object.keys(S)]))if(JSON.stringify(old[id])!==JSON.stringify(S[id]))touch(id);
+  if(!S[cur])cur=Object.keys(S)[0]||null;$('#toast').classList.remove('on');render()};
+function change(fn,msg){snap();fn();touch(cur);render();if(msg)toast(msg)}
+
+/* ---------- cálculo ---------- */
+function shares(b){const n=b.who.length,base=Math.floor(b.amt/n),rem=b.amt-base*n;return b.who.map((id,i)=>[id,base+(i<rem?1:0)])}
+function calc(e){
+  const ids=new Set(e.people.map(p=>p.id)),cons={},paid={},items={},bal={},pair={};
+  for(const p of e.people){cons[p.id]=0;paid[p.id]=0;items[p.id]=[]}
+  for(const b of e.bills){
+    const who=b.who.filter(i=>ids.has(i));if(!who.length||!ids.has(b.payer))continue;
+    paid[b.payer]+=b.amt;
+    for(const [id,c] of shares({...b,who})){cons[id]+=c;items[id].push({d:b.desc,c});
+      if(id!==b.payer){const k=id+'>'+b.payer;(pair[k]??={from:id,to:b.payer,amt:0,items:[]});pair[k].amt+=c;pair[k].items.push({d:b.desc,c})}}
+  }
+  for(const p of e.people)bal[p.id]=paid[p.id]-cons[p.id];
+  let tr=[];
+  if(e.net){
+    const deb=e.people.filter(p=>bal[p.id]<0).map(p=>[p.id,-bal[p.id]]).sort((a,b)=>b[1]-a[1]);
+    const cre=e.people.filter(p=>bal[p.id]>0).map(p=>[p.id,bal[p.id]]).sort((a,b)=>b[1]-a[1]);
+    let i=0,j=0;
+    while(i<deb.length&&j<cre.length){const a=Math.min(deb[i][1],cre[j][1]);tr.push({from:deb[i][0],to:cre[j][0],amt:a});
+      deb[i][1]-=a;cre[j][1]-=a;if(!deb[i][1])i++;if(!cre[j][1])j++}
+  }else tr=Object.values(pair);
+  return {cons,paid,bal,items,tr,total:e.bills.reduce((s,b)=>s+b.amt,0)};
+}
+function message(e,C,pid){
+  const p=e.people.find(x=>x.id===pid),tr=C.tr.filter(t=>t.from===pid),total=tr.reduce((s,t)=>s+t.amt,0);
+  const pix=id=>e.people.find(x=>x.id===id)?.pix?.trim()||'(chave PIX ainda não cadastrada)';
+  const line=i=>`${i.d}: ${R(i.c)}`;
+  let m=`Fala, ${p.name}, você participou do ${e.name}. Sua parte ficou ${R(total)} e você deverá mandar para`;
+  m+=tr.length===1?` ${pname(e,tr[0].to)}.\nA chave PIX é: ${pix(tr[0].to)}`
+    :':'+tr.map(t=>`\n\n${pname(e,t.to)}: ${R(t.amt)}\nA chave PIX é: ${pix(t.to)}`).join('');
+  m+=`\n\nTotal ${R(total)}\n\n`;
+  if(e.net){const l=C.items[pid].map(line);if(C.paid[pid])l.push(`Já descontado o que você pagou: -${R(C.paid[pid])}`);m+=l.join('\n')}
+  else m+=tr.map(t=>(tr.length>1?`Para ${pname(e,t.to)} (${R(t.amt)}):\n`:'')+t.items.map(line).join('\n')).join('\n\n');
+  return m;
+}
+function wa(phone,m){let d=String(phone||'').replace(/\D/g,'');if(!d)return null;if(d.length<=11)d='55'+d;return `https://wa.me/${d}?text=${encodeURIComponent(m)}`}
+
+/* ---------- desenhar ---------- */
+function render(){
+  const ids=Object.keys(S).sort((a,b)=>(S[b].created||0)-(S[a].created||0));
+  if(!S[cur])cur=ids[0]||null;
+  const sel=$('#evsel');sel.hidden=ids.length<1;
+  sel.innerHTML=ids.map(id=>`<option value="${esc(id)}"${id===cur?' selected':''}>${esc(S[id].name||'sem nome')}</option>`).join('');
+  $('#app').hidden=!cur;
+  if(!cur){$('#head').innerHTML=`<div class="hero"><h1>bora rachar essa conta?</h1>
+    <p>Fim de semana com a galera, cada refeição paga por um, e cada uma com gente diferente. Joga tudo aqui que a gente faz a conta de quem deve pra quem, e ainda manda a cobrança no zap.</p>
+    <div class="row"><button class="white" data-a="newev">criar meu evento</button><button class="ghost" data-a="example">ver com um exemplo</button></div></div>
+    <div class="steps"><div><b>1. a galera</b>nome, telefone e chave PIX de quem recebe</div><div><b>2. as contas</b>quanto foi, quem pagou e quem tava junto</div><div><b>3. o acerto</b>quanto cada um paga e pra quem, com mensagem pronta</div></div>`;return}
+  const e=ev(),C=calc(e);
+  renderHead(e,C);renderPeople(e);renderForm(e);renderBills(e);renderAcerto(e,C);
+}
+function renderHead(e,C){
+  const payers=e.people.filter(p=>C.paid[p.id]>0);
+  const f=document.activeElement?.id==='evname';
+  if(!f||!$('#evname'))$('#head').innerHTML=`<input id="evname" aria-label="Nome do evento" value="${esc(e.name)}" autocomplete="off">
+    <div class="stats"><div><b id="st1"></b>gasto no total</div><div><b id="st2"></b>contas</div><div><b id="st3"></b>pessoas</div><div><b id="st4"></b>a média por pessoa</div></div>
+    <div class="who" id="whop"></div>${e.sample?'<p class="note">exemplo com valores inventados, pode editar ou apagar à vontade</p>':''}`;
+  $('#st1').textContent=R(C.total);$('#st2').textContent=e.bills.length;$('#st3').textContent=e.people.length;
+  $('#st4').textContent=e.people.length?R(Math.round(C.total/e.people.length)):R(0);
+  $('#whop').innerHTML=payers.length?`<p>quem bancou o rolê</p><div class="stack">${payers.map((p,i)=>`<i style="width:${C.paid[p.id]/C.total*100}%;background:${COLORS[i%8]}"></i>`).join('')}</div>
+    <div class="legend">${payers.map((p,i)=>`<span style="--c:${COLORS[i%8]}">${esc(p.name)} ${R(C.paid[p.id])}</span>`).join('')}</div>`
+    :`<p>ninguém pagou nada ainda</p><div class="stack"></div>`;
+}
+function renderPeople(e){
+  const a=document.activeElement?.id;
+  $('#plist').innerHTML=e.people.length?e.people.map(p=>`<div class="person">
+    <input class="in" id="p-${esc(p.id)}-name" data-p="${esc(p.id)}" data-k="name" value="${esc(p.name)}" aria-label="Nome">
+    <input class="in ph" id="p-${esc(p.id)}-phone" data-p="${esc(p.id)}" data-k="phone" value="${esc(p.phone)}" type="tel" placeholder="(DDD) telefone" aria-label="Telefone de ${esc(p.name)}">
+    <input class="in px" id="p-${esc(p.id)}-pix" data-p="${esc(p.id)}" data-k="pix" value="${esc(p.pix)}" placeholder="chave PIX" aria-label="Chave PIX de ${esc(p.name)}">
+    <button class="x" data-a="rmp" data-id="${esc(p.id)}" aria-label="Tirar ${esc(p.name)}">×</button></div>`).join('')
+    :`<div class="empty">ninguém por aqui ainda. adiciona a primeira pessoa aí embaixo</div>`;
+  if(a&&a.startsWith('p-'))document.getElementById(a)?.focus();
+}
+function renderForm(e){
+  const ids=e.people.map(p=>p.id);
+  if(!ids.includes(D.payer))D.payer=ids[0]||null;
+  const who=D.who?D.who.filter(i=>ids.includes(i)):ids;
+  $('#bp').innerHTML=e.people.map(p=>`<option value="${esc(p.id)}"${p.id===D.payer?' selected':''}>${esc(p.name)}</option>`).join('')||'<option value="">adiciona pessoas primeiro</option>';
+  $('#bwho').innerHTML=e.people.map(p=>`<button type="button" class="chip sm" data-a="chip" data-id="${esc(p.id)}" aria-pressed="${who.includes(p.id)}">${esc(p.name)}</button>`).join('');
+  const v=money($('#bv').value);
+  $('#beach').textContent=who.length?`${who.length} ${who.length>1?'pessoas':'pessoa'}${v?`, ${R(Math.floor(v/who.length))} pra cada`:''}`:'marca pelo menos uma pessoa';
+  $('#bsave').textContent=D.edit?'salvar conta':'adicionar conta';$('#bcancel').hidden=!D.edit;
+}
+function renderBills(e){
+  $('#blist').innerHTML=e.bills.length?e.bills.map(b=>{const n=b.who.length;return `<article class="bill${D.edit===b.id?' on':''}">
+    <header><h4>${esc(b.desc)}</h4><span class="amt">${R(b.amt)}</span></header>
+    <p class="meta">${esc(pname(e,b.payer))} pagou · ${n} ${n>1?'pessoas':'pessoa'}${n?`, ${R(Math.floor(b.amt/n))} cada`:''}</p>
+    <div>${b.who.map(i=>`<span class="tag">${esc(pname(e,i))}</span>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="ghost sm" data-a="editb" data-id="${esc(b.id)}">editar</button><button class="ghost sm" data-a="rmb" data-id="${esc(b.id)}">apagar</button></div></article>`}).join('')
+    :`<div class="empty">nenhuma conta ainda. a primeira vai aí em cima</div>`;
+}
+function renderAcerto(e,C){
+  $('#net').checked=!!e.net;
+  $('#netdesc').textContent=e.net?'Ligado: quem deve mas também pagou alguma coisa tem isso descontado, e sai o menor número de PIX possível.'
+    :'Desligado: cada um paga a sua parte de cada conta direto pra quem pagou aquela conta, sem compensar nada.';
+  $('#sum').innerHTML=e.people.length?`<table><thead><tr><th>pessoa</th><th class="n">custou</th><th class="n">pagou</th><th class="n">saldo</th></tr></thead><tbody>${
+    e.people.map(p=>{const b=C.bal[p.id];return `<tr><td>${esc(p.name)}</td><td class="n">${R(C.cons[p.id])}</td><td class="n">${R(C.paid[p.id])}</td><td class="n ${b>0?'pos':b<0?'neg':''}">${b>0?'recebe '+R(b):b<0?'paga '+R(-b):'zerado'}</td></tr>`}).join('')}</tbody></table>`
+    :'<div class="empty">adiciona as pessoas pra ver</div>';
+  const rec=[...new Set(C.tr.map(t=>t.to))];
+  const key=JSON.stringify(rec.map(id=>[id,pname(e,id)]));
+  if($('#rxw').dataset.k===key){for(const i of $('#rxw').querySelectorAll('input'))if(i!==document.activeElement)i.value=e.people.find(x=>x.id===i.dataset.p)?.pix||''}
+  else{$('#rxw').dataset.k=key;
+  $('#rxw').innerHTML=rec.length?`<h3>chave PIX de quem recebe</h3>${rec.map(id=>{const p=e.people.find(x=>x.id===id);
+    return `<div class="rx"><label for="rx-${esc(id)}" style="margin:0">${esc(p.name)}</label><input class="in" id="rx-${esc(id)}" data-p="${esc(id)}" data-k="pix" value="${esc(p.pix)}" placeholder="CPF, e-mail, celular ou aleatória"></div>`}).join('')}`:'';}
+  const deb=e.people.filter(p=>C.tr.some(t=>t.from===p.id));
+  $('#tr').innerHTML=deb.length?deb.map(p=>{const tr=C.tr.filter(t=>t.from===p.id),tot=tr.reduce((s,t)=>s+t.amt,0),m=message(e,C,p.id),link=wa(p.phone,m);
+    const miss=tr.filter(t=>!e.people.find(x=>x.id===t.to)?.pix?.trim()).map(t=>pname(e,t.to));
+    return `<article class="debt"><header><h4>${esc(p.name)}</h4><span class="amt">${R(tot)}</span></header>
+    ${tr.map(t=>`<div class="to"><span>manda pra ${esc(pname(e,t.to))}</span><span>${R(t.amt)}</span></div>`).join('')}
+    ${miss.length?`<p class="warn">falta a chave PIX de ${esc(miss.join(' e '))}</p>`:''}
+    ${p.phone?'':'<p class="warn">sem telefone, dá pra copiar a mensagem e mandar na mão</p>'}
+    <div class="row" style="margin-top:10px">${link?`<a class="btn zap" href="${esc(link)}" target="_blank" rel="noopener">mandar no WhatsApp</a>`:'<span class="btn zap" aria-disabled="true">mandar no WhatsApp</span>'}
+    <button class="ghost" data-a="copy" data-id="${esc(p.id)}">copiar mensagem</button></div>
+    <details><summary>ver mensagem</summary><pre>${esc(m)}</pre></details></article>`}).join('')
+    :`<div class="empty">${e.bills.length?'tá tudo certo, ninguém deve nada pra ninguém':'assim que tiver conta, o acerto aparece aqui'}</div>`;
+}
+
+/* ---------- ações ---------- */
+function newEvent(data){snap();const id=uid();S[id]=Object.assign({id,name:'Novo evento',people:[],bills:[],net:true,created:Date.now()},data||{});cur=id;touch(id);render()}
+function example(){const P=['Felipe','Ana','Bruno','Carla','Diego','Elisa','Gabriel','Helena','Igor','Júlia'].map(n=>({id:uid(),name:n,phone:'',pix:''}));
+  const all=P.map(p=>p.id),q=n=>all.slice(0,n);
+  newEvent({name:'Fim de semana na praia',sample:true,people:P,bills:[
+    {id:uid(),desc:'Jantar de sexta',amt:85000,payer:P[0].id,who:all},
+    {id:uid(),desc:'Café da manhã de sábado',amt:18000,payer:P[1].id,who:all},
+    {id:uid(),desc:'Almoço de sábado',amt:56000,payer:P[2].id,who:q(8)},
+    {id:uid(),desc:'Almoço de domingo',amt:42000,payer:P[0].id,who:q(7)}]})}
+
+document.addEventListener('click',ev0=>{
+  const t=ev0.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,id=t.dataset.id,e=ev();
+  if(a==='newev'){newEvent();setTimeout(()=>{$('#evname')?.select()},0)}
+  else if(a==='example')example();
+  else if(a==='delev'){const n=e.name;snap();delete S[cur];touch(cur);cur=null;render();toast(`"${n}" foi apagado`)}
+  else if(a==='rmp'){const p=e.people.find(x=>x.id===id),pb=e.bills.filter(b=>b.payer===id);
+    if(pb.length)return toast(`${p.name} pagou "${pb[0].desc}". Troca quem pagou antes de tirar`,false);
+    change(()=>{e.people=e.people.filter(x=>x.id!==id);e.bills.forEach(b=>b.who=b.who.filter(i=>i!==id))},`${p.name} saiu da lista`)}
+  else if(a==='chip'){const ids=e.people.map(p=>p.id);let w=D.who?D.who.filter(i=>ids.includes(i)):[...ids];w=w.includes(id)?w.filter(i=>i!==id):[...w,id];D.who=ids.filter(i=>w.includes(i));renderForm(e)}
+  else if(a==='all'){D.who=null;renderForm(e)}
+  else if(a==='none'){D.who=[];renderForm(e)}
+  else if(a==='editb'){const b=e.bills.find(x=>x.id===id);D.edit=id;D.payer=b.payer;D.who=[...b.who];$('#bd').value=b.desc;$('#bv').value=(b.amt/100).toFixed(2).replace('.',',');render();$('#bform').scrollIntoView({block:'start'});$('#bd').focus()}
+  else if(a==='cancel')resetForm();
+  else if(a==='rmb'){const b=e.bills.find(x=>x.id===id);if(D.edit===id)resetForm();change(()=>e.bills=e.bills.filter(x=>x.id!==id),`"${b.desc}" apagada`)}
+  else if(a==='copy'){const m=message(e,calc(e),id);
+    const ok=()=>toast('mensagem copiada, é só colar',false);
+    try{navigator.clipboard.writeText(m).then(ok,()=>sel(t))}catch(x){sel(t)}}
+});
+function sel(t){const d=t.closest('.debt').querySelector('details');d.open=true;const r=document.createRange();r.selectNodeContents(d.querySelector('pre'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('não deu pra copiar direto, a mensagem tá selecionada',false)}
+function resetForm(){D.edit=null;D.who=null;$('#bd').value='';$('#bv').value='';render()}
+
+$('#evsel').onchange=e=>{cur=e.target.value;resetForm();flush()};
+$('#net').onchange=e=>change(()=>ev().net=e.target.checked);
+$('#bp').onchange=e=>D.payer=e.target.value;
+$('#bv').oninput=()=>renderForm(ev());
+$('#addp').onsubmit=x=>{x.preventDefault();const n=$('#pname').value.trim();if(!n)return;
+  change(()=>{const p={id:uid(),name:n,phone:'',pix:''};ev().people.push(p);if(D.who)D.who.push(p.id)});$('#pname').value='';$('#pname').focus()};
+$('#bform').onsubmit=x=>{x.preventDefault();const e=ev(),ids=e.people.map(p=>p.id);
+  const desc=$('#bd').value.trim()||'Conta',amt=money($('#bv').value),who=D.who?D.who.filter(i=>ids.includes(i)):ids;
+  if(!amt)return toast('coloca um valor, tipo 120,50',false);
+  if(!D.payer)return toast('adiciona as pessoas primeiro',false);
+  if(!who.length)return toast('marca quem tava junto',false);
+  const edit=D.edit;
+  change(()=>{if(edit){Object.assign(e.bills.find(b=>b.id===edit),{desc,amt,payer:D.payer,who})}else e.bills.push({id:uid(),desc,amt,payer:D.payer,who})},edit?'conta atualizada':`"${desc}" adicionada`);
+  resetForm()};
+document.addEventListener('change',x=>{const t=x.target,e=ev();
+  if(t.id==='evname'){snap();e.name=t.value.trim()||'Evento';touch(cur);const o=$('#evsel').selectedOptions[0];if(o)o.textContent=e.name;return}
+  if(!t.dataset.p)return;const p=e.people.find(q=>q.id===t.dataset.p);if(!p)return;
+  snap();p[t.dataset.k]=t.dataset.k==='name'?(t.value.trim()||p.name):t.value.trim();touch(cur);
+  const C=calc(e);renderHead(e,C);renderForm(e);renderBills(e);renderAcerto(e,C);
+  if(t.id.startsWith('rx-'))renderPeople(e);
+});
+
+/* rascunho da conta sobrevive a atualizações da página */
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({bd:$('#bd').value,bv:$('#bv').value,D}));
+render();
+h?.ready?.(d=>{if(d&&d.D){$('#bd').value=d.bd||'';$('#bv').value=d.bv||'';Object.assign(D,d.D);if(cur)renderForm(ev())}});
+
+/* ---------- conta (banco de dados) ---------- */
+(async()=>{
+  const to=setTimeout(()=>{if(!loaded)status('salvo neste aparelho')},10000);
+  try{
+    const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const c=db.collection('data/users/'+id);
+    c.onSnapshot(s=>{
+      if(s.metadata?.fromCache&&!s.docs.length&&!loaded)return;
+      const server={};for(const d of s.docs){const v=d.data();if(v&&v.people)server[v.id||d.id]={...v,id:v.id||d.id}}
+      if(!loaded){loaded=true;col=c;clearTimeout(to);
+        if(!Object.keys(server).length&&Object.keys(S).length){Object.keys(S).forEach(k=>dirty.add(k));flush();status('salvo na sua conta');return}
+      }else if(pending||dirty.size)return;
+      S=JSON.parse(JSON.stringify(server));
+      const f=document.activeElement;if(f&&f.matches('input')&&f.id!=='pname'&&f.id!=='bd'&&f.id!=='bv'){f.addEventListener('blur',()=>setTimeout(render,0),{once:true})}else render();
+      status('salvo na sua conta');
+    },()=>status('salvo neste aparelho'));
+  }catch(e){status('salvo neste aparelho')}
+})();
+}
+</script>
+</body>
+</html>
