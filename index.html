@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Splitsies</title>
-<meta name="claude:search" content="App para dividir contas de um evento entre amigos. Você cadastra as pessoas, cada conta com quem pagou e quem participou, e o app calcula quanto cada um deve e para quem mandar o PIX, com opção de compensar dívidas. Gera a mensagem pronta para enviar pelo WhatsApp com a chave PIX. Visual rosa e descontraído, parecido com apps de racha de conta e divisão de despesas.">
+<title>Split payment</title>
+<meta name="claude:search" content="App para dividir contas de um evento entre amigos. Você cadastra as pessoas, cada conta com quem pagou e quem participou, e o app calcula quanto cada um deve e para quem mandar o PIX, com opção de compensar dívidas. Gera a mensagem pronta para enviar pelo WhatsApp com a chave PIX. Visual vermelho e descontraído, parecido com apps de racha de conta e divisão de despesas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#fff,#170c12);--ink:light-dark(#2a1520,#fbeef3);--mute:light-dark(#7a5a68,#c9a9b7);
---pink:#ef3a6e;--pinkd:light-dark(#d42a5c,#ff5c8a);--soft:light-dark(#fde8ef,#2a1520);--card:light-dark(#fff,#211219);
---line:light-dark(#f3d3de,#3e2430);--yel:#ffd84a;--ok:light-dark(#0f8a55,#5fd69b)}
+--bg:light-dark(#fff,#170b0b);--ink:light-dark(#2a1414,#fbeeee);--mute:light-dark(#7a5656,#c9a6a6);
+--pink:#d7191c;--pinkd:light-dark(#b3141a,#ff6b6b);--soft:light-dark(#fdeaea,#2a1414);--card:light-dark(#fff,#211111);
+--line:light-dark(#f3d2d2,#3e2424);--yel:#ffd84a;--ok:light-dark(#0f8a55,#5fd69b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -29,7 +29,7 @@ p{margin:0}
 .brand svg{width:34px;height:34px}
 select,input{font:inherit;font-size:16px;color:inherit}
 .top select{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;max-width:60vw}
-.top select option{color:#2a1520}
+.top select option{color:#2a1414}
 button,.btn{font:800 15px Nunito,sans-serif;border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;background:var(--pink);color:#fff}
 button:hover,.btn:hover{filter:brightness(1.06)}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
@@ -108,7 +108,7 @@ pre{white-space:pre-wrap;font:15px/1.5 Nunito,sans-serif;background:var(--soft);
 .top .note{color:rgba(255,255,255,.85)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 8px 8px 18px;display:none;gap:10px;align-items:center;font-weight:700;z-index:9;max-width:calc(100vw - 32px)}
 #toast.on{display:flex}
-#toast button{background:var(--yel);color:#2a1520}
+#toast button{background:var(--yel);color:#2a1414}
 footer{color:var(--mute);font-size:14px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -116,7 +116,7 @@ footer{color:var(--mute);font-size:14px;text-align:center}
 <body>
 <section class="top band"><div class="wrap">
   <div class="bar">
-    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff"/><path d="M20 3a17 17 0 0 1 0 34z" fill="#ffd84a"/><path d="M20 3v34" stroke="#ef3a6e" stroke-width="3" stroke-dasharray="4 3"/></svg>splitsies</div>
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fff"/><path d="M20 3a17 17 0 0 1 0 34z" fill="#ffd84a"/><path d="M20 3v34" stroke="#d7191c" stroke-width="3" stroke-dasharray="4 3"/></svg>split payment</div>
     <select id="evsel" aria-label="Escolher evento" hidden></select>
     <button class="ghost sm" data-a="newev">+ novo evento</button>
   </div>
@@ -176,7 +176,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const R=c=>'R$'+(c/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const COLORS=['#ffd84a','#ffffff','#7fe0b4','#a9c8ff','#ffb27a','#d9b8ff','#ff9fbf','#9ee8f0'];
+const COLORS=['#ffd84a','#ffffff','#7fe0b4','#a9c8ff','#ffb27a','#d9b8ff','#ffb3b3','#9ee8f0'];
 const LS='racha.v1',LSC='racha.cur';
 
 let S={};try{S=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){S={}}

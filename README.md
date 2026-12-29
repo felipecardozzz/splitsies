@@ -1,4 +1,4 @@
-# splitsies
+# split payment
 
 App para dividir contas de um evento entre amigos. Você cadastra as pessoas e as contas, com quem pagou e quem participou de cada uma. O app calcula quanto cada um deve e para quem, e gera a mensagem de cobrança pronta para o WhatsApp, com a chave PIX.
 
